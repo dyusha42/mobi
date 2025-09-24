@@ -4,25 +4,26 @@ open class Human(
     val name: String,
     initialAge: Int,
     speed: Double
-) {
+) : Runnable {
     var age: Int = initialAge
         set(value) {
-            field = if (value >= 0) value else run {
-                println("Ошибка: возраст не может быть отрицательным!")
-                field
-            }
+            field = if (value >= 0) value else field
         }
 
     var currentSpeed: Double = speed
         set(value) {
-            field = if (value >= 0) value else run {
-                println("Ошибка: скорость не может быть отрицательной!")
-                field
-            }
+            field = if (value >= 0) value else field
         }
 
     private var posX = 0.0
     private var posY = 0.0
+
+    override fun run() {
+        repeat(5) {
+            move()
+            Thread.sleep(1000)
+        }
+    }
 
     open fun move() {
         posX += Random.nextDouble(-currentSpeed, currentSpeed)
@@ -38,31 +39,25 @@ class Driver(
     private val licenseCategory: String,
     private val carBrand: String
 ) : Human(name, age, speed) {
+    private var posX = 0.0
 
     override fun move() {
-        // Прямолинейное движение по X, без Random Y
-        val newX = currentSpeed + Random.nextDouble(-1.0, 1.0)
-        println("Водитель $name, $age лет, за рулём $carBrand, скорость ${"%.1f".format(newX)}, категория прав: $licenseCategory")
+        posX += currentSpeed
+        println("Водитель $name, $age лет, за рулём $carBrand, позиция X=${"%.1f".format(posX)}, категория: $licenseCategory")
     }
 }
 
 fun main() {
-    val totalTime = 5
-    val participants = listOf(
+    val humans = listOf(
         Human("Эдуард Кузьмин", 25, 2.5),
         Human("Артур Микаэлян", 28, 2.0),
-        Human("Антон Мартынов", 30, 3.0),
-        Human("Маша Белова", 22, 1.8),
-        Human("Кристина Соколовская", 27, 2.2)
+        Human("Антон Мартынов", 30, 3.0)
     )
 
     val driver = Driver("Яна Семакина", 26, 5.0, "B", "Toyota")
 
-    for (t in 1..totalTime) {
-        println("---------- шан $t ----------")
-        driver.move()
-        participants.forEach { it.move() }
-        println("-----------------------------\n")
-        Thread.sleep(1000)
-    }
+    val threads = humans.map { Thread(it) } + Thread(driver)
+
+    threads.forEach { it.start() }
+    threads.forEach { it.join() }
 }
