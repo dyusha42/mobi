@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">habhab</string>
+    <string name="title_activity_calculator">CalculatorActivity</string>
+    <string name="title_activity_media_player">MediaPlayerActivity</string>
+</resources>
