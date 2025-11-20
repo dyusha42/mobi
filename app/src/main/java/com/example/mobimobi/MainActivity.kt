@@ -35,7 +35,6 @@ class MainActivity : AppCompatActivity() {
         binding.butt8.setOnClickListener { texttexttext("+")}
         binding.butt12.setOnClickListener { texttexttext("*")}
         binding.butt0.setOnClickListener { texttexttext("/")}
-        binding.butt1.setOnClickListener { texttexttext("+")}
         binding.butt3.setOnClickListener { texttexttext(",")}
 
         binding.butt18.setOnClickListener {

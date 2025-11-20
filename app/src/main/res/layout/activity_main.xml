@@ -175,12 +175,6 @@
                 app:cornerRadius="0dp" />
 
             <Button
-                android:id="@+id/butt1"
-                style="@style/numbers"
-                android:text="+"
-                app:cornerRadius="0dp" />
-
-            <Button
                 android:id="@+id/butt0"
                 style="@style/numbers"
                 android:text="/"
