@@ -1,4 +1,4 @@
-package com.example.mobimobi.ui.theme
+package com.example.habhab.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

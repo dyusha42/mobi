@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mobimobi"
+rootProject.name = "pleerandcalc"
 include(":app")
  
