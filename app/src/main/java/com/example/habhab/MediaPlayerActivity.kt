@@ -30,8 +30,8 @@ class MediaPlayerActivity : AppCompatActivity() {
 
         binding.seekBarVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                val volume = (1 - ln((100 - progress).toDouble() / 100 + 1) / ln(101.0))
-                mediaPlayer?.setVolume(volume.toFloat(), volume.toFloat())
+                val vol = progress.toFloat() / 100f
+                mediaPlayer?.setVolume(vol, vol)
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
@@ -56,6 +56,11 @@ class MediaPlayerActivity : AppCompatActivity() {
     private fun playTrack() {
         if (mediaPlayer == null && trackUri != null) {
             mediaPlayer = MediaPlayer.create(this, trackUri)
+
+            val progress = binding.seekBarVolume.progress
+            val volume = (1 - ln((100 - progress).toDouble() / 100 + 1) / ln(101.0)).toFloat()
+            mediaPlayer?.setVolume(volume, volume)
+
             mediaPlayer?.setOnCompletionListener {
                 mediaPlayer?.release()
                 mediaPlayer = null

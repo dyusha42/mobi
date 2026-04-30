@@ -1,53 +1,78 @@
 package com.example.habhab.activities
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.widget.Button
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.habhab.R
-import org.zeromq.SocketType
-import org.zeromq.ZContext
-import org.zeromq.ZMQ
+import com.example.habhab.services.BackgroundService
 
 class ZmqActivity : AppCompatActivity() {
+
     private lateinit var tvStatus: TextView
-    private lateinit var btnSend: Button
-    private val handler = Handler(Looper.getMainLooper())
+
+    private val permissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (hasLocationPermission()) {
+                startBgService()
+            } else {
+                tvStatus.text = "Нет разрешения на геолокацию"
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_zmq)
 
         tvStatus = findViewById(R.id.tvStatus)
-        btnSend = findViewById(R.id.btnSend)
+        val btnSend = findViewById<Button>(R.id.btnSend)
 
         btnSend.setOnClickListener {
-            startExternalClient()
+            if (hasLocationPermission()) {
+                startBgService()
+            } else {
+                requestPermissions()
+            }
         }
     }
 
-    private fun startExternalClient() {
-        Thread {
-            try {
-                ZContext().use { context ->
-                    val socket = context.createSocket(SocketType.REQ)
+    private fun hasLocationPermission(): Boolean {
+        val fine = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
 
-                    socket.connect("tcp://192.168.0.16:5556")
+        val coarse = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
 
-                    val request = "Hello from Android!"
-                    socket.send(request.toByteArray(ZMQ.CHARSET), 0)
+        return fine || coarse
+    }
 
-                    val reply = socket.recv(0)
-                    if (reply != null) {
-                        val response = String(reply, ZMQ.CHARSET)
-                        handler.post { tvStatus.text = "Сервер: $response" }
-                    }
-                }
-            } catch (e: Exception) {
-                handler.post { tvStatus.text = "Ошибка: ${e.message}" }
-            }
-        }.start()
+    private fun requestPermissions() {
+        val permissions = mutableListOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.READ_PHONE_STATE
+        )
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        permissionLauncher.launch(permissions.toTypedArray())
+    }
+
+    private fun startBgService() {
+        val intent = Intent(this, BackgroundService::class.java)
+        ContextCompat.startForegroundService(this, intent)
+        tvStatus.text = "Фоновый сервис запущен"
     }
 }

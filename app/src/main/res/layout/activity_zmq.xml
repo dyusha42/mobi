@@ -18,17 +18,10 @@
         android:layout_marginBottom="30dp"/>
 
     <Button
-        android:id="@+id/btnInternalTest"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Тест внутри приложения (P1)"
-        android:layout_marginBottom="10dp"/>
-
-    <Button
         android:id="@+id/btnSend"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:backgroundTint="#4CAF50"
-        android:text="Отправить на Python (P3)" />
+        android:text="Отправить на Python" />
 
 </LinearLayout>
